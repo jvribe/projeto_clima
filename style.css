@@ -1,0 +1,99 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(180deg, #a1d9f7 0%, #dcf1fc 100%);
+}
+
+.card {
+  background-color: #ffffff;
+  padding: 40px 30px;
+  border-radius: 16px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+  width: 90%;
+  max-width: 420px;
+  text-align: center;
+}
+
+.card h1 {
+  color: #2c4a6f;
+  font-size: 24px;
+  margin-bottom: 25px;
+}
+
+form {
+  display: flex;
+  gap: 10px;
+}
+
+input {
+  flex: 1;
+  padding: 12px 16px;
+  border: none;
+  background-color: #f4f4f5;
+  border-radius: 8px;
+  font-size: 14px;
+  outline: none;
+  color: #333;
+}
+
+input::placeholder {
+  color: #999;
+}
+
+button {
+  padding: 12px 20px;
+  border: none;
+  background-color: #4a90e2;
+  color: #ffffff;
+  font-size: 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+button:hover {
+  background-color: #357abd;
+}
+
+/* Caixa de Erro idêntica ao mock */
+.error-box {
+  margin-top: 15px;
+  background-color: #fde8e8;
+  color: #d9534f;
+  border-left: 4px solid #d9534f;
+  padding: 12px 15px;
+  border-radius: 6px;
+  font-size: 12px;
+  text-align: center;
+}
+
+.result {
+  margin-top: 25px;
+  padding-top: 20px;
+  border-top: 1px solid #eee;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.result h2 {
+  color: #333;
+  font-size: 18px;
+  margin-bottom: 8px;
+}
+
+.result p {
+  color: #4a90e2;
+  font-size: 32px;
+  font-weight: bold;
+}
