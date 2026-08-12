@@ -72,7 +72,20 @@ describe('Suíte de Testes - BitWeather API', () => {
       global.fetch.mockResolvedValueOnce({
         ok: true,
         json: async () => ({
-          current_weather: { temperature: 22.5, weathercode: 1, is_day: 1 }
+          current: {
+            temperature_2m: 22.5,
+            weather_code: 1,
+            is_day: 1,
+            relative_humidity_2m: 60,
+            wind_speed_10m: 10,
+            precipitation: 0
+          },
+          daily: {
+            time: ['2026-08-12'],
+            weathercode: [1],
+            temperature_2m_max: [25],
+            temperature_2m_min: [15]
+          }
         })
       });
 
@@ -81,10 +94,37 @@ describe('Suíte de Testes - BitWeather API', () => {
       expect(weather.is_day).toBe(1);
     });
 
+    test('Deve retornar variáveis adicionais de clima (vento, umidade e precipitação)', async () => {
+      global.fetch.mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          current: {
+            temperature_2m: 25.0,
+            weather_code: 0,
+            is_day: 1,
+            wind_speed_10m: 12.5,
+            relative_humidity_2m: 70,
+            precipitation: 0.2
+          },
+          daily: {
+            time: ['2026-08-12'],
+            weathercode: [0],
+            temperature_2m_max: [28],
+            temperature_2m_min: [18]
+          }
+        })
+      });
+
+      const weather = await fetchWeatherData(-23.55, -46.63);
+      expect(weather.windspeed).toBe(12.5);
+      expect(weather.humidity).toBe(70);
+      expect(weather.precipitation).toBe(0.2);
+    });
+
     test('Deve lançar exceção se a resposta do JSON não contiver dados do clima', async () => {
       global.fetch.mockResolvedValueOnce({
         ok: true,
-        json: async () => ({ current_weather: null })
+        json: async () => ({ current: null, daily: null })
       });
 
       await expect(fetchWeatherData(-23.55, -46.63)).rejects.toThrow(

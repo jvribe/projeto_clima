@@ -1,42 +1,112 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Previsão do Tempo</title>
-  
-  <!-- Weather Icons CDN -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/weather-icons/2.0.12/css/weather-icons.min.css">
-  
-  <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BitWeather</title>
+    <link rel="icon" type="image/png" href="./assets/favicon.png">
+    <!-- Fonte 8-Bit Retro -->
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <!-- Weather Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/weather-icons/2.0.12/css/weather-icons.min.css">
+    <!-- FontAwesome para o ícone limpo do GitHub -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
 </head>
-<body id="body-bg">
+<body class="night">
+    <!-- Silhueta Skyline Pixel Art na base -->
+    <div class="pixel-skyline"></div>
 
-  <div class="card">
-    <h1>Previsão do Tempo</h1>
-    
-    <form id="search-form">
-      <input type="text" id="city-input" placeholder="Digite o nome da cidade" required autocomplete="off">
-      <button type="submit">Buscar</button>
-    </form>
+    <!-- Link direto do GitHub fixado no canto esquerdo -->
+    <a href="https://github.com/jvribe/projeto_clima" target="_blank" rel="noopener noreferrer" class="github-fixed-link" title="Repositório no GitHub">
+        <i class="fa-brands fa-github"></i>
+    </a>
 
-    <!-- Box para tratamento de erro -->
-    <div id="error-message" class="error-box hidden"></div>
+    <!-- Header Retro -->
+    <header>
+        <div class="logo">
+            <a href="#"><img src="assets/bitweather_logo.png" alt="BitWeather Logo" class="logo-img"></a>
+        </div>
+        <nav>
+            <a href="#" class="active">INÍCIO</a>
+            <a href="#" id="about-btn">SOBRE</a>
+        </nav>
+    </header>
 
-    <!-- Resultado da Busca -->
-    <div id="result" class="result hidden">
-      <h2 id="city-name"></h2>
-      <p id="query-date" class="date-text"></p>
-      
-      <div class="weather-info">
-        <i id="weather-icon" class="wi"></i>
-        <span id="city-temp" class="temp-text"></span>
-      </div>
-      
-      <p id="weather-description" class="desc-text"></p>
+    <!-- Conteúdo Principal -->
+    <main>
+        <div class="weather-card">
+            <div id="error-message" class="error-msg hidden"></div>
+
+            <div id="result">
+                <div class="location-header">
+                    <h2 id="city-name">CARREGANDO...</h2>
+                    <span class="pin-icon">📍</span>
+                </div>
+                
+                <div class="pixel-icon-large">
+                    <i id="weather-icon" class="wi wi-day-sunny"></i>
+                </div>
+                
+                <div class="temp-display">
+                    <span id="city-temp">--°C</span>
+                </div>
+                
+                <p id="weather-description">--</p>
+
+                <!-- Campo de busca -->
+                <form id="search-form" class="search-box">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="city-input" placeholder="Buscar cidade..." required>
+                </form>
+
+                <!-- Variáveis Meteorológicas Adicionais -->
+                <div class="weather-metrics">
+                    <div class="metric-item">
+                        <i class="wi wi-humidity metric-icon"></i>
+                        <span class="metric-label">UMIDADE</span>
+                        <span id="humidity-val" class="metric-value">--%</span>
+                    </div>
+                    <div class="metric-item">
+                        <i class="wi wi-strong-wind metric-icon"></i>
+                        <span class="metric-label">VENTO</span>
+                        <span id="wind-val" class="metric-value">-- km/h</span>
+                    </div>
+                    <div class="metric-item">
+                        <i class="wi wi-raindrops metric-icon"></i>
+                        <span class="metric-label">PRECIPITAÇÃO</span>
+                        <span id="precip-val" class="metric-value">-- mm</span>
+                    </div>
+                </div>
+
+                <!-- Previsão Semanal -->
+                <div id="forecast-list" class="forecast-container"></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal "Sobre" -->
+    <div id="about-modal" class="modal hidden">
+        <div class="modal-content">
+            <span id="close-modal" class="close-btn">&times;</span>
+            <h3>SOBRE O BITWEATHER</h3>
+            <p>O <strong>BitWeather</strong> é uma aplicação web interativa de previsão do tempo desenvolvida com estética 8-Bit / Pixel Art.</p>
+            <p>Consome a API Open-Meteo para exibir condições climáticas em tempo real e previsão semanal completa.</p>
+            
+            <div class="modal-links">
+                <p class="author">DESENVOLVIDO POR JOÃO RIBEIRO:</p>
+                <a href="https://github.com/jvribe" target="_blank" rel="noopener noreferrer">🌐 GITHUB (jvribe)</a>
+                <a href="https://linkedin.com/in/ribeirojv" target="_blank" rel="noopener noreferrer">💼 LINKEDIN (ribeirojv)</a>
+                <a href="https://jribeiro.me" target="_blank" rel="noopener noreferrer">🚀 WEBSITE (jribeiro.me)</a>
+            </div>
+        </div>
     </div>
-  </div>
 
-  <script src="api.js"></script>
+    <!-- Footer -->
+    <footer>
+        <p>♥ BitWeather © 2026 ♥</p>
+    </footer>
+
+    <script src="api.js"></script>
 </body>
 </html>

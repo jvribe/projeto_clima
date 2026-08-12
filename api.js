@@ -1,68 +1,40 @@
 /**
- * @fileoverview Gerenciador de requisições climáticas e manipulação da interface para a aplicação BitWeather.
- * Consume a API Open-Meteo (Geocoding e Forecast) tratando exceções e atualizando elementos dinâmicos do DOM.
- * @author BitWeather Team
+ * @fileoverview Gerenciador de requisições climáticas, previsão semanal e manipulação do DOM para o BitWeather.
+ * @author João Ribeiro (jvribe)
  */
 
-/**
- * Mapeamento de Códigos WMO da Open-Meteo para Descrições e Ícones da biblioteca Weather Icons.
- * @constant {Object.<number, {desc: string, iconDay: string, iconNight: string}>}
- */
 const weatherCodeMap = {
-  0: { desc: 'Céu limpo', iconDay: 'wi-day-sunny', iconNight: 'wi-night-clear' },
-  1: { desc: 'Predominantemente limpo', iconDay: 'wi-day-sunny-overcast', iconNight: 'wi-night-alt-partly-cloudy' },
-  2: { desc: 'Parcialmente nublado', iconDay: 'wi-day-cloudy', iconNight: 'wi-night-alt-cloudy' },
-  3: { desc: 'Encoberto', iconDay: 'wi-cloudy', iconNight: 'wi-cloudy' },
-  45: { desc: 'Nevoeiro', iconDay: 'wi-fog', iconNight: 'wi-fog' },
-  48: { desc: 'Nevoeiro com geada', iconDay: 'wi-fog', iconNight: 'wi-fog' },
-  51: { desc: 'Garoa leve', iconDay: 'wi-day-sprinkle', iconNight: 'wi-night-alt-sprinkle' },
-  53: { desc: 'Garoa moderada', iconDay: 'wi-sprinkle', iconNight: 'wi-sprinkle' },
-  55: { desc: 'Garoa densa', iconDay: 'wi-rain', iconNight: 'wi-rain' },
-  61: { desc: 'Chuva leve', iconDay: 'wi-day-showers', iconNight: 'wi-night-alt-showers' },
-  63: { desc: 'Chuva moderada', iconDay: 'wi-rain', iconNight: 'wi-rain' },
-  65: { desc: 'Chuva forte', iconDay: 'wi-rain-wind', iconNight: 'wi-rain-wind' },
-  80: { desc: 'Pancadas de chuva leves', iconDay: 'wi-day-rain', iconNight: 'wi-night-alt-rain' },
-  95: { desc: 'Tempestade', iconDay: 'wi-thunderstorm', iconNight: 'wi-thunderstorm' }
+  0: { desc: 'CÉU LIMPO', iconDay: 'wi-day-sunny', iconNight: 'wi-night-clear' },
+  1: { desc: 'PREDOMINANTEMENTE LIMPO', iconDay: 'wi-day-sunny-overcast', iconNight: 'wi-night-alt-partly-cloudy' },
+  2: { desc: 'PARCIALMENTE NUBLADO', iconDay: 'wi-day-cloudy', iconNight: 'wi-night-alt-cloudy' },
+  3: { desc: 'ENCOBERTO', iconDay: 'wi-cloudy', iconNight: 'wi-cloudy' },
+  45: { desc: 'NEVOEIRO', iconDay: 'wi-fog', iconNight: 'wi-fog' },
+  48: { desc: 'NEVOEIRO COM GEADA', iconDay: 'wi-fog', iconNight: 'wi-fog' },
+  51: { desc: 'GAROA LEVE', iconDay: 'wi-day-sprinkle', iconNight: 'wi-night-alt-sprinkle' },
+  53: { desc: 'GAROA MODERADA', iconDay: 'wi-sprinkle', iconNight: 'wi-sprinkle' },
+  55: { desc: 'GAROA DENSA', iconDay: 'wi-rain', iconNight: 'wi-rain' },
+  61: { desc: 'CHUVA LEVE', iconDay: 'wi-day-showers', iconNight: 'wi-night-alt-showers' },
+  63: { desc: 'CHUVA MODERADA', iconDay: 'wi-rain', iconNight: 'wi-rain' },
+  65: { desc: 'CHUVA FORTE', iconDay: 'wi-rain-wind', iconNight: 'wi-rain-wind' },
+  80: { desc: 'PANCADAS DE CHUVA', iconDay: 'wi-day-rain', iconNight: 'wi-night-alt-rain' },
+  95: { desc: 'TEMPESTADE', iconDay: 'wi-thunderstorm', iconNight: 'wi-thunderstorm' }
 };
 
-/**
- * Objeto de clima padrão para códigos WMO não mapeados.
- * @constant {{desc: string, iconDay: string, iconNight: string}}
- */
-const defaultWeather = { desc: 'Condição desconhecida', iconDay: 'wi-na', iconNight: 'wi-na' };
+const defaultWeather = { desc: 'CONDIÇÃO DESCONHECIDA', iconDay: 'wi-na', iconNight: 'wi-na' };
+const daysOfWeek = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'];
 
-/**
- * Normaliza uma string removendo acentos e convertendo para minúsculas.
- *
- * @param {string} str - A string de texto a ser normalizada.
- * @returns {string} String sem acentos e em letras minúsculas.
- * @example
- * removeAccents("São Paulo"); // Retorna "sao paulo"
- */
 function removeAccents(str) {
+  if (!str) return '';
   return str.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 }
 
-/**
- * Busca a latitude e longitude de uma cidade utilizando a API de Geocodificação da Open-Meteo.
- *
- * @async
- * @param {string} cityName - Nome da cidade a ser pesquisada.
- * @returns {Promise<{lat: number, lon: number, name: string, admin1: string}>} Coordenadas e dados da cidade.
- * @throws {Error} Se o nome da cidade for inválido, se houver erro de rede, falha na API ou se a cidade não for encontrada.
- * @example
- * const coords = await getCoordinates("São Paulo");
- * console.log(coords.lat, coords.lon);
- */
 async function getCoordinates(cityName) {
   const cleanInput = cityName.trim();
-  
   if (/^\d+$/.test(cleanInput) || cleanInput.length < 2) {
     throw new Error('Nome de cidade inválido.');
   }
 
   const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cleanInput)}&count=5&language=pt&format=json`;
-  
   let response;
   try {
     response = await fetch(url);
@@ -70,13 +42,10 @@ async function getCoordinates(cityName) {
     throw new Error('Falha de rede. Verifique sua conexão com a internet.');
   }
 
-  if (!response.ok) {
-    throw new Error('Erro ao consultar o serviço de localização.');
-  }
+  if (!response.ok) throw new Error('Erro ao consultar o serviço de localização.');
 
   const data = await response.json();
-
-  if (!data.results || data.results.length === 0) {
+  if (!data || !data.results || data.results.length === 0) {
     throw new Error('Cidade não encontrada. Tente novamente.');
   }
 
@@ -98,20 +67,8 @@ async function getCoordinates(cityName) {
   };
 }
 
-/**
- * Obtém os dados climáticos atuais baseados em latitude e longitude via API Open-Meteo Forecast.
- *
- * @async
- * @param {number} lat - Latitude da localização.
- * @param {number} lon - Longitude da localização.
- * @returns {Promise<{temperature: number, weathercode: number, is_day: number}>} Dados do clima atual.
- * @throws {Error} Se houver erro na rede, resposta insatisfatória ou ausência de dados do clima.
- * @example
- * const weather = await fetchWeatherData(-23.55, -46.63);
- * console.log(weather.temperature);
- */
 async function fetchWeatherData(lat, lon) {
-  const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`;
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,is_day,precipitation,weather_code,wind_speed_10m&daily=weathercode,temperature_2m_max,temperature_2m_min&timezone=auto`;
   
   let response;
   try {
@@ -120,35 +77,56 @@ async function fetchWeatherData(lat, lon) {
     throw new Error('Falha de rede ao buscar dados do clima.');
   }
 
-  if (!response.ok) {
-    throw new Error('Falha na resposta da API de clima.');
-  }
+  if (!response.ok) throw new Error('Falha na resposta da API de clima.');
 
   const data = await response.json();
-  if (!data.current_weather) {
+  if (!data || !data.current || !data.daily) {
     throw new Error('Dados climáticos indisponíveis.');
   }
 
-  return data.current_weather;
+  return {
+    ...data.current,
+    temperature: data.current.temperature_2m,
+    windspeed: data.current.wind_speed_10m,
+    humidity: data.current.relative_humidity_2m,
+    precipitation: data.current.precipitation,
+    is_day: data.current.is_day,
+    current: data.current,
+    daily: data.daily
+  };
 }
 
-/**
- * Retorna a data atual formatada por extenso no padrão PT-BR.
- *
- * @returns {string} Data formatada (ex: "segunda-feira, 13 de outubro de 2025").
- */
-function getFormattedDate() {
-  const now = new Date();
-  const options = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
-  return now.toLocaleDateString('pt-BR', options);
+function renderForecast(dailyData) {
+  if (typeof document === 'undefined') return;
+  const container = document.getElementById('forecast-list');
+  if (!container) return;
+  container.innerHTML = '';
+
+  for (let i = 0; i < 5; i++) {
+    const dateStr = dailyData.time[i];
+    const dateObj = new Date(dateStr + 'T00:00:00');
+    const dayName = daysOfWeek[dateObj.getDay()];
+    const code = dailyData.weathercode[i];
+    const max = Math.round(dailyData.temperature_2m_max[i]);
+    const min = Math.round(dailyData.temperature_2m_min[i]);
+    const info = weatherCodeMap[code] || defaultWeather;
+
+    const dayEl = document.createElement('div');
+    dayEl.className = 'forecast-day';
+    dayEl.innerHTML = `
+      <span class="day-title">${dayName}</span>
+      <i class="wi ${info.iconDay} forecast-icon"></i>
+      <div class="forecast-temps">
+        <span class="temp-max">${max}°</span>
+        <span class="temp-min">${min}°</span>
+      </div>
+    `;
+    container.appendChild(dayEl);
+  }
 }
 
-/**
- * Exibe a mensagem de erro na caixa de mensagens do Frontend.
- *
- * @param {string} message - Texto da mensagem de erro a ser exibida.
- */
 function showError(message) {
+  if (typeof document === 'undefined') return;
   const errorBox = document.getElementById('error-message');
   if (errorBox) {
     errorBox.innerText = message;
@@ -156,65 +134,107 @@ function showError(message) {
   }
 }
 
-/**
- * Inicializa os manipuladores de evento e listeners do DOM no navegador.
- */
-function initApp() {
+async function searchCity(cityName) {
+  if (typeof navigator !== 'undefined' && !navigator.onLine) {
+    showError('Você está sem conexão com a internet.');
+    return;
+  }
+
+  if (typeof document !== 'undefined') {
+    const errorBox = document.getElementById('error-message');
+    if (errorBox) errorBox.classList.add('hidden');
+  }
+
+  try {
+    const coords = await getCoordinates(cityName);
+    const weatherData = await fetchWeatherData(coords.lat, coords.lon);
+
+    const isDay = weatherData.is_day === 1;
+    const weatherInfo = weatherCodeMap[weatherData.weather_code] || defaultWeather;
+
+    if (typeof document !== 'undefined') {
+      const elName = document.getElementById('city-name');
+      if (elName) elName.innerText = `${coords.name.toUpperCase()}${coords.admin1.toUpperCase()}`;
+
+      const elTemp = document.getElementById('city-temp');
+      if (elTemp) elTemp.innerText = `${Math.round(weatherData.temperature)}°C`;
+
+      const elDesc = document.getElementById('weather-description');
+      if (elDesc) elDesc.innerText = weatherInfo.desc;
+
+      const elIcon = document.getElementById('weather-icon');
+      if (elIcon) elIcon.className = `wi ${isDay ? weatherInfo.iconDay : weatherInfo.iconNight}`;
+
+      const elHum = document.getElementById('humidity-val');
+      if (elHum) elHum.innerText = `${weatherData.humidity}%`;
+
+      const elWind = document.getElementById('wind-val');
+      if (elWind) elWind.innerText = `${Math.round(weatherData.windspeed)} km/h`;
+
+      const elPrecip = document.getElementById('precip-val');
+      if (elPrecip) elPrecip.innerText = `${weatherData.precipitation} mm`;
+
+      document.body.className = isDay ? 'day' : 'night';
+
+      renderForecast(weatherData.daily);
+    }
+
+    return weatherData;
+  } catch (error) {
+    showError(error.message);
+    throw error;
+  }
+}
+
+function setupModal() {
   if (typeof document === 'undefined') return;
+  const aboutBtn = document.getElementById('about-btn');
+  const aboutModal = document.getElementById('about-modal');
+  const closeModal = document.getElementById('close-modal');
 
-  document.body.className = 'day-bg';
-  const searchForm = document.getElementById('search-form');
-  
-  if (searchForm) {
-    searchForm.addEventListener('submit', async (e) => {
+  if (aboutBtn && aboutModal && closeModal) {
+    aboutBtn.addEventListener('click', (e) => {
       e.preventDefault();
+      aboutModal.classList.remove('hidden');
+    });
 
-      if (!navigator.onLine) {
-        showError('Você está sem conexão com a internet.');
-        return;
-      }
+    closeModal.addEventListener('click', () => {
+      aboutModal.classList.add('hidden');
+    });
 
-      const cityInput = document.getElementById('city-input');
-      const resultDiv = document.getElementById('result');
-      const errorBox = document.getElementById('error-message');
-      
-      const city = cityInput ? cityInput.value.trim() : '';
-      if (!city) return;
-
-      if (errorBox) errorBox.classList.add('hidden');
-      if (resultDiv) resultDiv.classList.add('hidden');
-
-      try {
-        const coords = await getCoordinates(city);
-        const weather = await fetchWeatherData(coords.lat, coords.lon);
-
-        const isDay = weather.is_day === 1;
-        const weatherInfo = weatherCodeMap[weather.weathercode] || defaultWeather;
-
-        const cityNameEl = document.getElementById('city-name');
-        const queryDateEl = document.getElementById('query-date');
-        const cityTempEl = document.getElementById('city-temp');
-        const weatherDescEl = document.getElementById('weather-description');
-        const iconElement = document.getElementById('weather-icon');
-
-        if (cityNameEl) cityNameEl.innerText = `${coords.name}${coords.admin1}`;
-        if (queryDateEl) queryDateEl.innerText = getFormattedDate();
-        if (cityTempEl) cityTempEl.innerText = `${Math.round(weather.temperature)}°C`;
-        if (weatherDescEl) weatherDescEl.innerText = weatherInfo.desc;
-        if (iconElement) iconElement.className = `wi ${isDay ? weatherInfo.iconDay : weatherInfo.iconNight}`;
-
-        document.body.className = isDay ? 'day-bg' : 'night-bg';
-
-        if (resultDiv) resultDiv.classList.remove('hidden');
-      } catch (error) {
-        showError(error.message);
+    window.addEventListener('click', (e) => {
+      if (e.target === aboutModal) {
+        aboutModal.classList.add('hidden');
       }
     });
   }
 }
 
-// Inicializa no navegador se o DOM estiver pronto
-if (typeof window !== 'undefined') {
+function initApp() {
+  if (typeof document === 'undefined') return;
+
+  setupModal();
+
+  const searchForm = document.getElementById('search-form');
+  if (searchForm) {
+    searchForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const cityInput = document.getElementById('city-input');
+      const city = cityInput ? cityInput.value.trim() : '';
+      if (city) {
+        searchCity(city);
+      }
+    });
+  }
+
+  searchCity('São Paulo').catch(() => {});
+}
+
+// Verifica se está rodando no ambiente de testes do Jest
+const isJest = typeof process !== 'undefined' && process.env && process.env.JEST_WORKER_ID !== undefined;
+
+// Executa a inicialização apenas no navegador e fora do Jest
+if (typeof window !== 'undefined' && !isJest) {
   if (document.readyState === 'loading') {
     window.addEventListener('DOMContentLoaded', initApp);
   } else {
@@ -222,12 +242,13 @@ if (typeof window !== 'undefined') {
   }
 }
 
-// Exportação para suporte do Jest no ambiente Node
+// Exportação CommonJS para os testes
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     getCoordinates,
     fetchWeatherData,
-    removeAccents,
-    weatherCodeMap
+    weatherCodeMap,
+    searchCity,
+    removeAccents
   };
 }
