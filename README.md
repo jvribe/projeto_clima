@@ -23,15 +23,14 @@ O BitWeather é uma aplicação web interativa desenvolvida em JavaScript puro p
 * **Integração de APIs**: API de Geocodificação e Previsão do Tempo Open-Meteo
 ---
 
-## 📂 Organização das Pastas e Arquivos
+## 📁 Organização das Pastas e Arquivos
 
 O projeto segue uma estrutura simplificada e modularizada, separando a interface principal, as regras de estilização, as funções da API e a suíte de testes:
 
+text
 projeto_clima/
-│
 ├── tests/
-│   └── api.test.js       # Suíte de testes unitários automatizados (Jest)
-│
+│   └── api.test.js      # Suíte de testes unitários automatizados (Jest)
 ├── .gitignore            # Arquivos ignorados pelo Git (node_modules, etc.)
 ├── api.js                # Lógica de integração com a API, exceções e DOM
 ├── index.html            # Estrutura e interface principal da aplicação
