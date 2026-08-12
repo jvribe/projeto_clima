@@ -1,78 +1,164 @@
-// Função auxiliar para remover acentos e caracteres especiais
+/**
+ * TRACI MODEL REFACTOR
+ * Task: Consultar Open-Meteo API, tratar erros e atualizar Frontend.
+ * Role: Gerenciador de Requisições Climáticas.
+ */
+
+// Mapeamento de Códigos WMO da Open-Meteo para Descrição e Ícones (Weather Icons)
+const weatherCodeMap = {
+  0: { desc: 'Céu limpo', iconDay: 'wi-day-sunny', iconNight: 'wi-night-clear' },
+  1: { desc: 'Predominantemente limpo', iconDay: 'wi-day-sunny-overcast', iconNight: 'wi-night-alt-partly-cloudy' },
+  2: { desc: 'Parcialmente nublado', iconDay: 'wi-day-cloudy', iconNight: 'wi-night-alt-cloudy' },
+  3: { desc: 'Encoberto', iconDay: 'wi-cloudy', iconNight: 'wi-cloudy' },
+  45: { desc: 'Nevoeiro', iconDay: 'wi-fog', iconNight: 'wi-fog' },
+  48: { desc: 'Nevoeiro com geada', iconDay: 'wi-fog', iconNight: 'wi-fog' },
+  51: { desc: 'Garoa leve', iconDay: 'wi-day-sprinkle', iconNight: 'wi-night-alt-sprinkle' },
+  53: { desc: 'Garoa moderada', iconDay: 'wi-sprinkle', iconNight: 'wi-sprinkle' },
+  55: { desc: 'Garoa densa', iconDay: 'wi-rain', iconNight: 'wi-rain' },
+  61: { desc: 'Chuva leve', iconDay: 'wi-day-showers', iconNight: 'wi-night-alt-showers' },
+  63: { desc: 'Chuva moderada', iconDay: 'wi-rain', iconNight: 'wi-rain' },
+  65: { desc: 'Chuva forte', iconDay: 'wi-rain-wind', iconNight: 'wi-rain-wind' },
+  80: { desc: 'Pancadas de chuva leves', iconDay: 'wi-day-rain', iconNight: 'wi-night-alt-rain' },
+  95: { desc: 'Tempestade', iconDay: 'wi-thunderstorm', iconNight: 'wi-thunderstorm' }
+};
+
+const defaultWeather = { desc: 'Condição desconhecida', iconDay: 'wi-na', iconNight: 'wi-na' };
+
+// Normaliza string para remoção de acentos na validação
 function removeAccents(str) {
   return str.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 }
 
-// Buscar latitude e longitude pelo nome da cidade
+// 1. Obter Coordenadas (Geocoding API)
 async function getCoordinates(cityName) {
   const cleanInput = cityName.trim();
   
-  // Impede buscas apenas numéricas ou com menos de 2 caracteres
   if (/^\d+$/.test(cleanInput) || cleanInput.length < 2) {
-    throw new Error('Cidade não encontrada');
+    throw new Error('Nome de cidade inválido.');
   }
 
-  const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cleanInput)}&count=10&language=pt&format=json`;
-  const response = await fetch(url);
+  const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cleanInput)}&count=5&language=pt&format=json`;
+  
+  let response;
+  try {
+    response = await fetch(url);
+  } catch (err) {
+    throw new Error('Falha de rede. Verifique sua conexão com a internet.');
+  }
+
+  if (!response.ok) {
+    throw new Error('Erro ao consultar o serviço de localização.');
+  }
+
   const data = await response.json();
 
   if (!data.results || data.results.length === 0) {
-    throw new Error('Cidade não encontrada');
+    throw new Error('Cidade não encontrada. Tente novamente.');
   }
 
   const searchNormalized = removeAccents(cleanInput);
-
-  // Procura uma correspondência ignorando acentos e maiúsculas/minúsculas
   const matchedCity = data.results.find(item => {
     const itemNormalized = removeAccents(item.name);
     return itemNormalized.includes(searchNormalized) || searchNormalized.includes(itemNormalized);
   });
 
   if (!matchedCity) {
-    throw new Error('Cidade não encontrada');
+    throw new Error('Cidade não encontrada. Tente novamente.');
   }
 
   return {
     lat: matchedCity.latitude,
     lon: matchedCity.longitude,
-    name: matchedCity.name
+    name: matchedCity.name,
+    admin1: matchedCity.admin1 ? `, ${matchedCity.admin1}` : ''
   };
 }
 
-// Buscar temperatura atual
-async function fetchTemperature(lat, lon) {
+// 2. Obter Clima Atual (Weather Forecast API)
+async function fetchWeatherData(lat, lon) {
   const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`;
-  const response = await fetch(url);
+  
+  let response;
+  try {
+    response = await fetch(url);
+  } catch (err) {
+    throw new Error('Falha de rede ao buscar dados do clima.');
+  }
+
+  if (!response.ok) {
+    throw new Error('Falha na resposta da API de clima.');
+  }
+
   const data = await response.json();
-  return data.current_weather.temperature;
+  if (!data.current_weather) {
+    throw new Error('Dados climáticos indisponíveis.');
+  }
+
+  return data.current_weather;
 }
 
-// Evento do formulário
+// Formatar Data Atual Completa (ex: segunda-feira, 13 de outubro de 2025)
+function getFormattedDate() {
+  const now = new Date();
+  const options = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
+  return now.toLocaleDateString('pt-BR', options);
+}
+
+// Manipulador do Formulário
 document.getElementById('search-form').addEventListener('submit', async (e) => {
   e.preventDefault();
+
+  // Tratamento de erro offline
+  if (!navigator.onLine) {
+    showError('Você está sem conexão com a internet.');
+    return;
+  }
 
   const cityInput = document.getElementById('city-input');
   const resultDiv = document.getElementById('result');
   const errorBox = document.getElementById('error-message');
-  const cityNameElement = document.getElementById('city-name');
-  const cityTempElement = document.getElementById('city-temp');
-
+  
   const city = cityInput.value.trim();
   if (!city) return;
 
-  // Reseta estado visual
+  // Reset visual
   errorBox.classList.add('hidden');
   resultDiv.classList.add('hidden');
 
   try {
+    // Busca coordenadas e dados do clima
     const coords = await getCoordinates(city);
-    const temp = await fetchTemperature(coords.lat, coords.lon);
+    const weather = await fetchWeatherData(coords.lat, coords.lon);
 
-    cityNameElement.innerText = coords.name;
-    cityTempElement.innerText = `${Math.round(temp)}°C`;
-    
+    const isDay = weather.is_day === 1;
+    const weatherInfo = weatherCodeMap[weather.weathercode] || defaultWeather;
+
+    // Atualiza nome e data
+    document.getElementById('city-name').innerText = `${coords.name}${coords.admin1}`;
+    document.getElementById('query-date').innerText = getFormattedDate();
+
+    // Atualiza temperatura e descrição
+    document.getElementById('city-temp').innerText = `${Math.round(weather.temperature)}°C`;
+    document.getElementById('weather-description').innerText = weatherInfo.desc;
+
+    // Atualiza Ícone
+    const iconElement = document.getElementById('weather-icon');
+    iconElement.className = `wi ${isDay ? weatherInfo.iconDay : weatherInfo.iconNight}`;
+
+    // Atualiza tema de fundo (Dia vs Noite)
+    document.body.className = isDay ? 'day-bg' : 'night-bg';
+
     resultDiv.classList.remove('hidden');
   } catch (error) {
-    errorBox.classList.remove('hidden');
+    showError(error.message);
   }
 });
+
+function showError(message) {
+  const errorBox = document.getElementById('error-message');
+  errorBox.innerText = message;
+  errorBox.classList.remove('hidden');
+}
+
+// Inicializar com fundo claro padrão
+document.body.className = 'day-bg';

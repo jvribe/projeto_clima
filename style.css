@@ -10,14 +10,24 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
+  transition: background 0.5s ease;
+}
+
+/* Fundo Claro (Dia) */
+body.day-bg {
   background: linear-gradient(180deg, #a1d9f7 0%, #dcf1fc 100%);
+}
+
+/* Fundo Escuro (Noite) */
+body.night-bg {
+  background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
 }
 
 .card {
   background-color: #ffffff;
-  padding: 40px 30px;
+  padding: 35px 30px;
   border-radius: 16px;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
   width: 90%;
   max-width: 420px;
   text-align: center;
@@ -45,10 +55,6 @@ input {
   color: #333;
 }
 
-input::placeholder {
-  color: #999;
-}
-
 button {
   padding: 12px 20px;
   border: none;
@@ -64,7 +70,6 @@ button:hover {
   background-color: #357abd;
 }
 
-/* Caixa de Erro idêntica ao mock */
 .error-box {
   margin-top: 15px;
   background-color: #fde8e8;
@@ -72,13 +77,13 @@ button:hover {
   border-left: 4px solid #d9534f;
   padding: 12px 15px;
   border-radius: 6px;
-  font-size: 12px;
+  font-size: 13px;
   text-align: center;
 }
 
 .result {
-  margin-top: 25px;
-  padding-top: 20px;
+  margin-top: 20px;
+  padding-top: 15px;
   border-top: 1px solid #eee;
 }
 
@@ -87,13 +92,40 @@ button:hover {
 }
 
 .result h2 {
-  color: #333;
-  font-size: 18px;
-  margin-bottom: 8px;
+  color: #1e293b;
+  font-size: 20px;
+  margin-bottom: 4px;
 }
 
-.result p {
+.date-text {
+  color: #64748b;
+  font-size: 12px;
+  text-transform: capitalize;
+  margin-bottom: 15px;
+}
+
+.weather-info {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  margin: 10px 0;
+}
+
+.weather-info i {
+  font-size: 42px;
   color: #4a90e2;
-  font-size: 32px;
+}
+
+.temp-text {
+  color: #4a90e2;
+  font-size: 36px;
   font-weight: bold;
+}
+
+.desc-text {
+  color: #334155;
+  font-size: 14px;
+  font-weight: 600;
+  margin-top: 5px;
 }
