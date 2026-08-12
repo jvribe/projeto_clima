@@ -14,14 +14,13 @@ O BitWeather é uma aplicação web interativa desenvolvida em JavaScript puro p
 
 ---
 
-## 🛠️ Tecnologias Utilizadas
+## 🛠️ Tecnologias e Recursos Utilizados
 
-* HTML5 & CSS3: Layout responsivo construído com variáveis CSS e transições dinâmicas.
-* JavaScript (ES6+): Consumo assíncrono com async/await, Fetch API e manipulação do DOM.
-* Open-Meteo API: Integração com as APIs de Geocoding e Weather Forecast.
-* Weather Icons: Biblioteca de ícones vetoriais customizados via CDN.
-* Jest & JSDoc: Suíte de testes unitários automatizados e documentação padronizada do código.
-
+* **Frontend**: HTML5, CSS3 (Estilização Customizada Retro/Pixel-Art), JavaScript Puro (ES6+)
+* **Tipografia**: Press Start 2P via Google Fonts (Licença SIL OFL 1.1)
+* **Ícones**: Weather Icons por Erik Flowers (Licença SIL OFL 1.1 / MIT)
+* **Testes**: Jest (Licença MIT)
+* **Integração de APIs**: API de Geocodificação e Previsão do Tempo Open-Meteo
 ---
 
 ## 📂 Organização das Pastas e Arquivos
@@ -31,13 +30,16 @@ O projeto segue uma estrutura simplificada e modularizada, separando a interface
 projeto_clima/
 │
 ├── tests/
-│   └── api.test.js      # Suíte de testes unitários automatizados (Jest)
+│   └── api.test.js       # Suíte de testes unitários automatizados (Jest)
 │
 ├── .gitignore            # Arquivos ignorados pelo Git (node_modules, etc.)
 ├── api.js                # Lógica de integração com a API, exceções e DOM
 ├── index.html            # Estrutura e interface principal da aplicação
+├── LICENSE               # Licença oficial do projeto (Dual PT-BR / EN)
+├── NOTICE.md             # Atribuições e créditos de terceiros (APIs, Fonts, Icons)
 ├── package.json          # Gerenciador de dependências e scripts do Node.js
 ├── README.md             # Documentação oficial do repositório
+├── SECURITY.md           # Relatório de auditoria de segurança e privacidade
 └── style.css             # Estilização visual e regras do tema (Dia/Noite)
 
 ---

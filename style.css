@@ -281,6 +281,33 @@ main {
 .modal-content h3 { font-size: 11px; color: var(--color-yellow); margin-bottom: 15px; }
 .modal-content p { font-size: 7px; line-height: 1.6; margin-bottom: 12px; }
 
+/* Informações de Licenciamento no Modal */
+.legal-info {
+  text-align: left;
+  background: rgba(0, 0, 0, 0.4);
+  padding: 12px;
+  border-radius: 6px;
+  border: 1px solid #003366;
+  margin-top: 10px;
+}
+
+.legal-info h4 {
+  font-size: 8px;
+  color: var(--color-red);
+  margin-bottom: 10px;
+}
+
+.legal-info p {
+  font-size: 6px !important;
+  margin-bottom: 8px !important;
+  color: #a0a0a0;
+}
+
+.legal-info a {
+  color: var(--color-yellow);
+  text-decoration: underline;
+}
+
 .modal-links { margin-top: 15px; display: flex; flex-direction: column; gap: 8px; }
 .modal-links .author { color: var(--color-yellow); font-size: 7px; }
 .modal-links a {
@@ -301,12 +328,143 @@ footer {
   text-align: center;
   font-size: 8px;
   color: var(--color-blue-light);
+  margin-top: 20px;
 }
 
-/* Responsividade Mobile */
+.footer-legal-notice {
+  font-size: 6px;
+  margin-top: 10px;
+  opacity: 0.8;
+  line-height: 1.8;
+  color: #8da4c4;
+}
+
+.footer-legal-notice a {
+  color: var(--color-yellow);
+  text-decoration: none;
+}
+
+.footer-legal-notice a:hover {
+  text-decoration: underline;
+}
+
+/* Responsividade Mobile - Layout Preenchido e Centralizado */
 @media (max-width: 600px) {
-  .logo-img { height: 35px; }
-  .weather-metrics { flex-direction: column; gap: 10px; }
-  .forecast-container { flex-direction: column; gap: 10px; }
-  .forecast-day:not(:last-child) { border-right: none; border-bottom: 1px dashed #003366; padding-bottom: 8px; }
+  body {
+    padding: 15px 10px;
+    justify-content: space-between;
+  }
+
+  /* Header */
+  header {
+    margin-bottom: 10px;
+  }
+
+  .logo-img { 
+    height: 36px; 
+  }
+
+  nav {
+    gap: 15px;
+    font-size: 10px;
+  }
+
+  /* Main e Card */
+  main {
+    margin: 20px 0;
+  }
+
+  .weather-card {
+    max-width: 100%;
+  }
+
+  /* Textos Principais com mais destaque */
+  #city-name {
+    font-size: 15px;
+    line-height: 1.4;
+  }
+
+  .pixel-icon-large {
+    font-size: 64px;
+    margin: 16px 0;
+  }
+
+  .temp-display {
+    font-size: 46px;
+    margin: 10px 0;
+  }
+
+  #weather-description {
+    font-size: 9px;
+    margin-bottom: 20px;
+  }
+
+  /* Search Box */
+  .search-box {
+    max-width: 100%;
+    padding: 10px 14px;
+    margin-bottom: 20px;
+  }
+
+  .search-box input {
+    font-size: 9px;
+  }
+
+  /* Métricas */
+  .weather-metrics { 
+    flex-direction: row; 
+    justify-content: space-around;
+    padding: 12px 10px;
+    margin-bottom: 20px;
+  }
+
+  .metric-icon {
+    font-size: 16px;
+  }
+
+  .metric-label {
+    font-size: 6px;
+    margin-top: 3px;
+  }
+
+  .metric-value {
+    font-size: 8px;
+    margin-top: 3px;
+  }
+
+  /* Previsão Semanal */
+  .forecast-container { 
+    flex-direction: row; 
+    justify-content: space-around;
+    gap: 4px; 
+    padding: 12px 6px;
+    overflow-x: auto;
+  }
+
+  .forecast-day {
+    flex: 1;
+    min-width: 58px;
+    gap: 8px;
+    font-size: 7px;
+  }
+
+  .forecast-icon { 
+    font-size: 18px; 
+  }
+
+  /* Footer */
+  footer {
+    margin-top: 10px;
+  }
+
+  .footer-legal-notice {
+    font-size: 6px;
+    line-height: 1.5;
+  }
+
+  .github-fixed-link {
+    bottom: 12px;
+    right: 12px;
+    font-size: 20px;
+  }
 }
