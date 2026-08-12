@@ -1,10 +1,13 @@
 /**
- * TRACI MODEL REFACTOR
- * Task: Consultar Open-Meteo API, tratar erros e atualizar Frontend.
- * Role: Gerenciador de Requisições Climáticas.
+ * @fileoverview Gerenciador de requisições climáticas e manipulação da interface para a aplicação BitWeather.
+ * Consume a API Open-Meteo (Geocoding e Forecast) tratando exceções e atualizando elementos dinâmicos do DOM.
+ * @author BitWeather Team
  */
 
-// Mapeamento de Códigos WMO da Open-Meteo para Descrição e Ícones (Weather Icons)
+/**
+ * Mapeamento de Códigos WMO da Open-Meteo para Descrições e Ícones da biblioteca Weather Icons.
+ * @constant {Object.<number, {desc: string, iconDay: string, iconNight: string}>}
+ */
 const weatherCodeMap = {
   0: { desc: 'Céu limpo', iconDay: 'wi-day-sunny', iconNight: 'wi-night-clear' },
   1: { desc: 'Predominantemente limpo', iconDay: 'wi-day-sunny-overcast', iconNight: 'wi-night-alt-partly-cloudy' },
@@ -22,14 +25,35 @@ const weatherCodeMap = {
   95: { desc: 'Tempestade', iconDay: 'wi-thunderstorm', iconNight: 'wi-thunderstorm' }
 };
 
+/**
+ * Objeto de clima padrão para códigos WMO não mapeados.
+ * @constant {{desc: string, iconDay: string, iconNight: string}}
+ */
 const defaultWeather = { desc: 'Condição desconhecida', iconDay: 'wi-na', iconNight: 'wi-na' };
 
-// Normaliza string para remoção de acentos na validação
+/**
+ * Normaliza uma string removendo acentos e convertendo para minúsculas.
+ *
+ * @param {string} str - A string de texto a ser normalizada.
+ * @returns {string} String sem acentos e em letras minúsculas.
+ * @example
+ * removeAccents("São Paulo"); // Retorna "sao paulo"
+ */
 function removeAccents(str) {
   return str.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 }
 
-// 1. Obter Coordenadas (Geocoding API)
+/**
+ * Busca a latitude e longitude de uma cidade utilizando a API de Geocodificação da Open-Meteo.
+ *
+ * @async
+ * @param {string} cityName - Nome da cidade a ser pesquisada.
+ * @returns {Promise<{lat: number, lon: number, name: string, admin1: string}>} Coordenadas e dados da cidade.
+ * @throws {Error} Se o nome da cidade for inválido, se houver erro de rede, falha na API ou se a cidade não for encontrada.
+ * @example
+ * const coords = await getCoordinates("São Paulo");
+ * console.log(coords.lat, coords.lon);
+ */
 async function getCoordinates(cityName) {
   const cleanInput = cityName.trim();
   
@@ -74,7 +98,18 @@ async function getCoordinates(cityName) {
   };
 }
 
-// 2. Obter Clima Atual (Weather Forecast API)
+/**
+ * Obtém os dados climáticos atuais baseados em latitude e longitude via API Open-Meteo Forecast.
+ *
+ * @async
+ * @param {number} lat - Latitude da localização.
+ * @param {number} lon - Longitude da localização.
+ * @returns {Promise<{temperature: number, weathercode: number, is_day: number}>} Dados do clima atual.
+ * @throws {Error} Se houver erro na rede, resposta insatisfatória ou ausência de dados do clima.
+ * @example
+ * const weather = await fetchWeatherData(-23.55, -46.63);
+ * console.log(weather.temperature);
+ */
 async function fetchWeatherData(lat, lon) {
   const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`;
   
@@ -97,13 +132,22 @@ async function fetchWeatherData(lat, lon) {
   return data.current_weather;
 }
 
-// Formatar Data Atual Completa
+/**
+ * Retorna a data atual formatada por extenso no padrão PT-BR.
+ *
+ * @returns {string} Data formatada (ex: "segunda-feira, 13 de outubro de 2025").
+ */
 function getFormattedDate() {
   const now = new Date();
   const options = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
   return now.toLocaleDateString('pt-BR', options);
 }
 
+/**
+ * Exibe a mensagem de erro na caixa de mensagens do Frontend.
+ *
+ * @param {string} message - Texto da mensagem de erro a ser exibida.
+ */
 function showError(message) {
   const errorBox = document.getElementById('error-message');
   if (errorBox) {
@@ -112,7 +156,9 @@ function showError(message) {
   }
 }
 
-// Função para inicializar eventos no Navegador
+/**
+ * Inicializa os manipuladores de evento e listeners do DOM no navegador.
+ */
 function initApp() {
   if (typeof document === 'undefined') return;
 
@@ -167,7 +213,7 @@ function initApp() {
   }
 }
 
-// Executa a inicialização no navegador
+// Inicializa no navegador se o DOM estiver pronto
 if (typeof window !== 'undefined') {
   if (document.readyState === 'loading') {
     window.addEventListener('DOMContentLoaded', initApp);
@@ -176,7 +222,7 @@ if (typeof window !== 'undefined') {
   }
 }
 
-// Exportação compatível com o Jest
+// Exportação para suporte do Jest no ambiente Node
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     getCoordinates,

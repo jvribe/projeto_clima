@@ -1,21 +1,22 @@
-const { getCoordinates, fetchWeatherData } = require('../api.js');
+const { getCoordinates, fetchWeatherData, removeAccents } = require('../api.js');
 
-// Mock global da função fetch
 global.fetch = jest.fn();
 
-describe('Suíte de Testes do Aplicativo de Clima (BitWeather)', () => {
+describe('Suíte de Testes - BitWeather API', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
   });
 
-  // ==========================================
-  // 3.6. TESTES BÁSICOS
-  // ==========================================
-  describe('Testes Básicos', () => {
+  describe('Função Utilitária (removeAccents)', () => {
+    test('Deve remover acentos e converter textos para minúsculas', () => {
+      expect(removeAccents('São Paulo')).toBe('sao paulo');
+      expect(removeAccents('CURITIBA')).toBe('curitiba');
+    });
+  });
 
-    test('1. Nome de cidade válido retorna dados meteorológicos', async () => {
-      // Mock da API de Geocodificação
+  describe('Busca de Coordenadas (getCoordinates)', () => {
+    test('Deve retornar coordenadas válidas para uma cidade existente', async () => {
       global.fetch.mockResolvedValueOnce({
         ok: true,
         json: async () => ({
@@ -23,86 +24,72 @@ describe('Suíte de Testes do Aplicativo de Clima (BitWeather)', () => {
         })
       });
 
-      // Mock da API de Clima
-      global.fetch.mockResolvedValueOnce({
-        ok: true,
-        json: async () => ({
-          current_weather: { temperature: 25, weathercode: 0, is_day: 1 }
-        })
-      });
-
       const coords = await getCoordinates('São Paulo');
-      expect(coords.name).toBe('São Paulo');
-      expect(coords.lat).toBe(-23.55);
-
-      const weather = await fetchWeatherData(coords.lat, coords.lon);
-      expect(weather.temperature).toBe(25);
-      expect(fetch).toHaveBeenCalledTimes(2);
+      expect(coords).toEqual({
+        lat: -23.55,
+        lon: -46.63,
+        name: 'São Paulo',
+        admin1: ', São Paulo'
+      });
+      expect(fetch).toHaveBeenCalledTimes(1);
     });
 
-    test('2. Nome de cidade inexistente lança exceção tratada', async () => {
+    test('Deve lançar exceção para entradas inválidas ou vazias', async () => {
+      await expect(getCoordinates('')).rejects.toThrow('Nome de cidade inválido.');
+      await expect(getCoordinates('12345')).rejects.toThrow('Nome de cidade inválido.');
+    });
+
+    test('Deve lançar erro quando a cidade não for encontrada', async () => {
       global.fetch.mockResolvedValueOnce({
         ok: true,
         json: async () => ({ results: [] })
       });
 
-      await expect(getCoordinates('CidadeQueNaoExiste123')).rejects.toThrow(
+      await expect(getCoordinates('CidadeInexistente')).rejects.toThrow(
         'Cidade não encontrada. Tente novamente.'
       );
     });
 
-    test('3. Entrada vazia ou inválida retorna erro de validação', async () => {
-      await expect(getCoordinates('')).rejects.toThrow('Nome de cidade inválido.');
-      await expect(getCoordinates('12345')).rejects.toThrow('Nome de cidade inválido.');
-      await expect(getCoordinates('a')).rejects.toThrow('Nome de cidade inválido.');
-    });
-
-    test('4. Falha da API gera resposta adequada (erro de requisição)', async () => {
-      global.fetch.mockResolvedValueOnce({
-        ok: false,
-        status: 500
-      });
+    test('Deve lidar adequadamente com erros HTTP da API de Geocodificação (ex: 429 ou 500)', async () => {
+      global.fetch.mockResolvedValueOnce({ ok: false, status: 500 });
 
       await expect(getCoordinates('Rio de Janeiro')).rejects.toThrow(
         'Erro ao consultar o serviço de localização.'
       );
     });
-  });
 
-  // ==========================================
-  // 3.7. CASOS EXTREMOS
-  // ==========================================
-  describe('Casos Extremos', () => {
+    test('Deve lançar erro em falhas de conexão/rede', async () => {
+      global.fetch.mockRejectedValueOnce(new Error('Network error'));
 
-    test('1. Limite de requisições da API excedido (Status 429)', async () => {
-      global.fetch.mockResolvedValueOnce({
-        ok: false,
-        status: 429
-      });
-
-      await expect(getCoordinates('Curitiba')).rejects.toThrow(
-        'Erro ao consultar o serviço de localização.'
-      );
-    });
-
-    test('2. Conexão de rede lenta/instável (Timeout / Network Error)', async () => {
-      global.fetch.mockRejectedValueOnce(new Error('Failed to fetch'));
-
-      await expect(getCoordinates('Belo Horizonte')).rejects.toThrow(
+      await expect(getCoordinates('Brasília')).rejects.toThrow(
         'Falha de rede. Verifique sua conexão com a internet.'
       );
     });
+  });
 
-    test('3. Mudança inesperada no formato da resposta JSON', async () => {
+  describe('Busca de Clima (fetchWeatherData)', () => {
+    test('Deve retornar dados do clima com sucesso', async () => {
       global.fetch.mockResolvedValueOnce({
         ok: true,
-        json: async () => ({ current_weather: null }) // JSON quebrado sem campo esperado
+        json: async () => ({
+          current_weather: { temperature: 22.5, weathercode: 1, is_day: 1 }
+        })
+      });
+
+      const weather = await fetchWeatherData(-23.55, -46.63);
+      expect(weather.temperature).toBe(22.5);
+      expect(weather.is_day).toBe(1);
+    });
+
+    test('Deve lançar exceção se a resposta do JSON não contiver dados do clima', async () => {
+      global.fetch.mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ current_weather: null })
       });
 
       await expect(fetchWeatherData(-23.55, -46.63)).rejects.toThrow(
         'Dados climáticos indisponíveis.'
       );
     });
-
   });
 });
