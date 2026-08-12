@@ -97,68 +97,91 @@ async function fetchWeatherData(lat, lon) {
   return data.current_weather;
 }
 
-// Formatar Data Atual Completa (ex: segunda-feira, 13 de outubro de 2025)
+// Formatar Data Atual Completa
 function getFormattedDate() {
   const now = new Date();
   const options = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
   return now.toLocaleDateString('pt-BR', options);
 }
 
-// Manipulador do Formulário
-document.getElementById('search-form').addEventListener('submit', async (e) => {
-  e.preventDefault();
-
-  // Tratamento de erro offline
-  if (!navigator.onLine) {
-    showError('Você está sem conexão com a internet.');
-    return;
-  }
-
-  const cityInput = document.getElementById('city-input');
-  const resultDiv = document.getElementById('result');
-  const errorBox = document.getElementById('error-message');
-  
-  const city = cityInput.value.trim();
-  if (!city) return;
-
-  // Reset visual
-  errorBox.classList.add('hidden');
-  resultDiv.classList.add('hidden');
-
-  try {
-    // Busca coordenadas e dados do clima
-    const coords = await getCoordinates(city);
-    const weather = await fetchWeatherData(coords.lat, coords.lon);
-
-    const isDay = weather.is_day === 1;
-    const weatherInfo = weatherCodeMap[weather.weathercode] || defaultWeather;
-
-    // Atualiza nome e data
-    document.getElementById('city-name').innerText = `${coords.name}${coords.admin1}`;
-    document.getElementById('query-date').innerText = getFormattedDate();
-
-    // Atualiza temperatura e descrição
-    document.getElementById('city-temp').innerText = `${Math.round(weather.temperature)}°C`;
-    document.getElementById('weather-description').innerText = weatherInfo.desc;
-
-    // Atualiza Ícone
-    const iconElement = document.getElementById('weather-icon');
-    iconElement.className = `wi ${isDay ? weatherInfo.iconDay : weatherInfo.iconNight}`;
-
-    // Atualiza tema de fundo (Dia vs Noite)
-    document.body.className = isDay ? 'day-bg' : 'night-bg';
-
-    resultDiv.classList.remove('hidden');
-  } catch (error) {
-    showError(error.message);
-  }
-});
-
 function showError(message) {
   const errorBox = document.getElementById('error-message');
-  errorBox.innerText = message;
-  errorBox.classList.remove('hidden');
+  if (errorBox) {
+    errorBox.innerText = message;
+    errorBox.classList.remove('hidden');
+  }
 }
 
-// Inicializar com fundo claro padrão
-document.body.className = 'day-bg';
+// Função para inicializar eventos no Navegador
+function initApp() {
+  if (typeof document === 'undefined') return;
+
+  document.body.className = 'day-bg';
+  const searchForm = document.getElementById('search-form');
+  
+  if (searchForm) {
+    searchForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      if (!navigator.onLine) {
+        showError('Você está sem conexão com a internet.');
+        return;
+      }
+
+      const cityInput = document.getElementById('city-input');
+      const resultDiv = document.getElementById('result');
+      const errorBox = document.getElementById('error-message');
+      
+      const city = cityInput ? cityInput.value.trim() : '';
+      if (!city) return;
+
+      if (errorBox) errorBox.classList.add('hidden');
+      if (resultDiv) resultDiv.classList.add('hidden');
+
+      try {
+        const coords = await getCoordinates(city);
+        const weather = await fetchWeatherData(coords.lat, coords.lon);
+
+        const isDay = weather.is_day === 1;
+        const weatherInfo = weatherCodeMap[weather.weathercode] || defaultWeather;
+
+        const cityNameEl = document.getElementById('city-name');
+        const queryDateEl = document.getElementById('query-date');
+        const cityTempEl = document.getElementById('city-temp');
+        const weatherDescEl = document.getElementById('weather-description');
+        const iconElement = document.getElementById('weather-icon');
+
+        if (cityNameEl) cityNameEl.innerText = `${coords.name}${coords.admin1}`;
+        if (queryDateEl) queryDateEl.innerText = getFormattedDate();
+        if (cityTempEl) cityTempEl.innerText = `${Math.round(weather.temperature)}°C`;
+        if (weatherDescEl) weatherDescEl.innerText = weatherInfo.desc;
+        if (iconElement) iconElement.className = `wi ${isDay ? weatherInfo.iconDay : weatherInfo.iconNight}`;
+
+        document.body.className = isDay ? 'day-bg' : 'night-bg';
+
+        if (resultDiv) resultDiv.classList.remove('hidden');
+      } catch (error) {
+        showError(error.message);
+      }
+    });
+  }
+}
+
+// Executa a inicialização no navegador
+if (typeof window !== 'undefined') {
+  if (document.readyState === 'loading') {
+    window.addEventListener('DOMContentLoaded', initApp);
+  } else {
+    initApp();
+  }
+}
+
+// Exportação compatível com o Jest
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = {
+    getCoordinates,
+    fetchWeatherData,
+    removeAccents,
+    weatherCodeMap
+  };
+}
